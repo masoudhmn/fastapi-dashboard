@@ -4,10 +4,14 @@ from app import crud
 from app.core.config import settings
 from app.models import User, UserCreate
 
-engine = create_engine(str(settings.SQLALCHEMY_DATABASE_URI))
+# engine = create_engine(str(settings.SQLALCHEMY_DATABASE_URI))
+
+# Use a local SQLite database file
+SQLITE_FILE = "./app.db"
+engine = create_engine(f"sqlite:///{SQLITE_FILE}", connect_args={"check_same_thread": False})
 
 def init_db(session: Session) -> None:
-    
+    print("Initializing database...")
     SQLModel.metadata.create_all(engine)
     
     user = session.exec(
@@ -20,4 +24,4 @@ def init_db(session: Session) -> None:
             password=settings.FIRST_SUPERUSER_PASSWORD,
             is_superuser=True,
         )
-        user = crud.create_us
+        user = crud.create_user(session=session, user_create=user_in)
